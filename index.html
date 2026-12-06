@@ -1,0 +1,2488 @@
+<!doctype html>
+<html lang="uk" class="dark">
+<head>
+  <!-- Мобільний viewport та кольори інтерфейсу браузера -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#06121c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>TourHub · Груповий хаб — Сайт матеріалів та семінарів групи</title>
+
+  <!-- Шрифт Inter та Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            abyss: {
+              950: '#06121c',
+              900: '#0a1c2a',
+              850: '#0f2537',
+              800: '#142f45',
+            },
+            dune: {
+              200: '#f7ead0',
+              300: '#ebd4a7',
+              400: '#d7b372',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Експедиційний туристичний фон із тонким топографічним візерунком */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #06121c;
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(16, 185, 129, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(215, 179, 114, 0.13), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(20, 184, 166, 0.08), transparent 45%),
+        repeating-linear-gradient(
+          -24deg,
+          rgba(148, 163, 184, 0.025) 0px,
+          rgba(148, 163, 184, 0.025) 1px,
+          transparent 1px,
+          transparent 44px
+        );
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Картки маршрутних точок з глибиною та пісочно-смарагдовими акцентами */
+    .expedition-card {
+      background: linear-gradient(160deg, rgba(10, 28, 42, 0.94), rgba(6, 18, 28, 0.97));
+      box-shadow:
+        0 14px 32px -14px rgba(1, 7, 13, 0.85),
+        inset 0 1px 0 0 rgba(247, 234, 208, 0.08);
+    }
+
+    /* Запобігання автозуму полів вводу на iOS */
+    input[type="text"],
+    input[type="search"],
+    input[type="password"],
+    input[type="url"],
+    select,
+    textarea {
+      font-size: 16px;
+    }
+
+    @media (min-width: 640px) {
+      input[type="text"],
+      input[type="search"],
+      input[type="password"],
+      input[type="url"],
+      select,
+      textarea {
+        font-size: 14px;
+      }
+    }
+
+    /* Кастомний скролбар для горизонтальної стрічки предметів на смартфоні */
+    .mobile-scroll::-webkit-scrollbar {
+      height: 4px;
+      width: 4px;
+    }
+    .mobile-scroll::-webkit-scrollbar-track {
+      background: rgba(10, 28, 42, 0.6);
+      border-radius: 999px;
+    }
+    .mobile-scroll::-webkit-scrollbar-thumb {
+      background: rgba(52, 211, 153, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#06121c] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-dune-200">
+  <!-- Основний контейнер мобільного сайту -->
+  <div class="mx-auto flex min-h-screen max-w-4xl flex-col px-3 pt-3 sm:px-6 sm:pt-6">
+
+    <!-- =================================================================== -->
+    <!-- ВЕРХНЯ НАВІГАЦІЯ САЙТУ ТА СТАТУС АВТОЗБЕРЕЖЕННЯ / СИНХРОНІЗАЦІЇ     -->
+    <!-- =================================================================== -->
+    <header class="expedition-card mb-4 rounded-2xl border border-teal-900/75 p-4 sm:p-5">
+      <div class="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-start gap-3 sm:items-center">
+          <!-- Компасна емблема TourHub -->
+          <div class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-dune-400/35 bg-gradient-to-br from-emerald-500/20 via-teal-500/10 to-dune-400/15 text-2xl shadow-inner" aria-hidden="true">
+            <span>🧭</span>
+            <span id="liveStatusDot" class="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-abyss-950 bg-emerald-400"></span>
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-lg font-extrabold tracking-tight text-dune-200 sm:text-2xl">TourHub</span>
+              <span class="text-slate-600" aria-hidden="true">·</span>
+              <h1 class="text-base font-bold text-white sm:text-xl">Груповий хаб</h1>
+              <span id="syncModeBadge" class="rounded-full border border-emerald-500/40 bg-emerald-950/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                Збережено
+              </span>
+            </div>
+            <p class="mt-1 text-xs leading-relaxed text-slate-300/80 sm:text-sm">
+              Спільний сайт матеріалів, PDF та семінарів групи з автоматичним збереженням усіх змін
+            </p>
+          </div>
+        </div>
+
+        <!-- Короткі показники стану -->
+        <div class="flex items-center justify-between gap-2 border-t border-teal-900/70 pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
+          <div class="flex items-center gap-1.5 text-xs">
+            <div class="rounded-xl border border-teal-900/80 bg-abyss-950/85 px-2.5 py-1.5">
+              <span class="text-slate-400">Предмети:</span>
+              <strong id="headerSubjectsCount" class="ml-1 font-bold text-dune-200">0</strong>
+            </div>
+            <div class="rounded-xl border border-teal-900/80 bg-abyss-950/85 px-2.5 py-1.5">
+              <span class="text-slate-400">Матеріали:</span>
+              <strong id="headerMaterialsCount" class="ml-1 font-bold text-emerald-300">0</strong>
+            </div>
+            <div class="rounded-xl border border-teal-900/80 bg-abyss-950/85 px-2.5 py-1.5">
+              <span class="text-slate-400">Семінар:</span>
+              <strong id="headerClaimsCount" class="ml-1 font-bold text-teal-300">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Навігація по розділах сайту для десктопу та планшетів -->
+      <nav aria-label="Навігація по розділах сайту" class="mt-4 hidden border-t border-teal-900/70 pt-3 sm:block">
+        <div id="desktopNavGrid" class="grid grid-cols-2 gap-2.5">
+          <button
+            id="desktopNavArchiveBtn"
+            type="button"
+            onclick="setActiveSection('archive')"
+            class="flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          >
+            <span aria-hidden="true">🎒</span>
+            <span>Архів матеріалів</span>
+          </button>
+          <button
+            id="desktopNavSeminarBtn"
+            type="button"
+            onclick="setActiveSection('seminar')"
+            class="flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          >
+            <span aria-hidden="true">🏕️</span>
+            <span>Питання на семінар</span>
+            <span id="desktopSeminarCounter" class="rounded-full bg-abyss-950/50 px-2 py-0.5 text-[11px] font-bold text-dune-200">0</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Сповіщення (заміна alert/confirm) -->
+    <div id="toastBanner" role="status" aria-live="polite" class="mb-4 hidden rounded-xl border px-4 py-3 text-sm font-medium shadow-lg transition-all"></div>
+
+    <!-- =================================================================== -->
+    <!-- ПЕРЕМИКАЧ ПРЕДМЕТІВ (МАРШРУТНІ ТОЧКИ)                               -->
+    <!-- =================================================================== -->
+    <section aria-label="Вибір предмета" class="expedition-card mb-4 rounded-2xl border border-teal-900/75 p-4">
+      <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-base" aria-hidden="true">🗺️</span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-dune-300/90 sm:text-sm">Предмети курсу</h2>
+        </div>
+        <span id="activeSubjectBadge" class="rounded-full border border-dune-400/30 bg-dune-400/10 px-3 py-1 text-xs font-medium text-dune-200"></span>
+      </div>
+
+      <div id="subjectsContainer" class="mobile-scroll flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- РОЗДІЛ 1: АРХІВ МАТЕРІАЛІВ ПО ОБРАНОМУ ПРЕДМЕТУ                    -->
+    <!-- =================================================================== -->
+    <section id="archiveSection" aria-labelledby="archiveTitle" class="expedition-card mb-5 rounded-2xl border border-teal-900/75 p-4 sm:p-6">
+      <div class="flex flex-col gap-3.5 border-b border-teal-900/70 pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 id="archiveTitle" class="text-lg font-bold text-dune-200 sm:text-xl">Архів матеріалів</h2>
+          <p class="mt-0.5 text-xs text-slate-300/75 sm:text-sm">PDF-файли, посилання на ресурси, конспекти лекцій і навчальні нотатки</p>
+        </div>
+
+        <!-- Пошук та фільтр за типом матеріалу -->
+        <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div class="relative flex-1 sm:w-56">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-dune-300/80" aria-hidden="true">🔍</span>
+            <input
+              id="archiveSearchInput"
+              type="search"
+              oninput="renderArchiveSection()"
+              placeholder="Пошук матеріалу або PDF..."
+              aria-label="Пошук по матеріалах предмета"
+              class="min-h-[44px] w-full rounded-xl border border-teal-800/90 bg-abyss-950 py-2 pl-9 pr-3 text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+            >
+          </div>
+
+          <select
+            id="archiveTypeFilter"
+            onchange="renderArchiveSection()"
+            aria-label="Фільтр матеріалів за типом"
+            class="min-h-[44px] rounded-xl border border-teal-800/90 bg-abyss-950 px-3 py-2 text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+          >
+            <option value="all">Усі типи</option>
+            <option value="pdf">📄 PDF-файли</option>
+            <option value="link">🔗 Посилання</option>
+            <option value="text">📖 Конспект / текст</option>
+            <option value="note">🗒️ Нотатка</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Список матеріалів (рендериться динамічно) -->
+      <div id="materialsListContainer" class="mt-4 space-y-3"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- РОЗДІЛ 2: ПИТАННЯ НА СЕМІНАР ПО ОБРАНОМУ ПРЕДМЕТУ                  -->
+    <!-- =================================================================== -->
+    <section id="seminarSection" aria-labelledby="seminarTitle" class="expedition-card mb-5 hidden rounded-2xl border border-teal-900/75 p-4 sm:p-6">
+      <div class="flex flex-col gap-1 border-b border-teal-900/70 pb-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 id="seminarTitle" class="text-lg font-bold text-dune-200 sm:text-xl">Питання на семінар</h2>
+          <p class="mt-0.5 text-xs text-slate-300/75 sm:text-sm">Кожен запис або звільнення автоматично зберігається та оновлюється у всіх учасників</p>
+        </div>
+      </div>
+
+      <!-- Форма «Взяти питання» для студентів -->
+      <form onsubmit="handleStudentClaimTopic(event)" class="mt-4 rounded-2xl border border-teal-900/80 bg-abyss-950/85 p-3.5 sm:p-4">
+        <div class="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
+          <span aria-hidden="true">🚩</span>
+          <span>Взяти питання на семінар</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+          <div class="sm:col-span-4">
+            <label for="claimStudentInput" class="sr-only">Ім'я або @нік</label>
+            <input
+              id="claimStudentInput"
+              type="text"
+              required
+              maxlength="80"
+              placeholder="Ім'я або @нік (напр. @olena_k)"
+              class="min-h-[46px] w-full rounded-xl border border-teal-800/90 bg-abyss-900 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+            >
+          </div>
+          <div class="sm:col-span-5">
+            <label for="claimTopicInput" class="sr-only">Номер і назва питання</label>
+            <input
+              id="claimTopicInput"
+              type="text"
+              required
+              maxlength="160"
+              placeholder="Номер і назва питання (напр. №4 — Дестинації)"
+              class="min-h-[46px] w-full rounded-xl border border-teal-800/90 bg-abyss-900 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+            >
+          </div>
+          <div class="sm:col-span-3">
+            <button
+              type="submit"
+              class="inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+            >
+              <span aria-hidden="true">✋</span>
+              <span>Взяти питання</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Перелік зайнятих питань по обраному предмету -->
+      <div id="seminarClaimsContainer" class="mt-4 space-y-2.5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- РОЗДІЛ 3: КЕРУВАННЯ КУРАТОРА (ВИДИМИЙ ЛИШЕ ПІСЛЯ АВТОРИЗАЦІЇ)       -->
+    <!-- =================================================================== -->
+    <section id="adminWorkspaceMount" aria-label="Керування куратора" class="mb-5 hidden"></section>
+
+    <!-- =================================================================== -->
+    <!-- МОДАЛЬНЕ ВІКНО ПРИХОВАНОГО ВХОДУ АДМІНІСТРАТОРА                    -->
+    <!-- =================================================================== -->
+    <div
+      id="adminLoginModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="adminLoginTitle"
+      onclick="handleLoginBackdropClick(event)"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+    >
+      <div class="expedition-card w-full max-w-md rounded-2xl border border-dune-400/35 p-5 sm:p-6">
+        <div class="flex items-start justify-between gap-3 border-b border-teal-900/80 pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl border border-dune-400/30 bg-dune-400/15 text-xl" aria-hidden="true">🔐</span>
+            <div>
+              <h2 id="adminLoginTitle" class="text-base font-bold text-dune-200 sm:text-lg">Вхід куратора</h2>
+              <p class="text-xs text-slate-400">Керування предметами, матеріалами, PDF та списками семінарів</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="closeAdminLoginModal()"
+            aria-label="Закрити вікно входу"
+            class="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-slate-700 bg-slate-800/80 text-sm text-slate-300 transition hover:bg-slate-700 hover:text-white"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form onsubmit="handleAdminLoginSubmit(event)" class="mt-4 space-y-4">
+          <div>
+            <label for="adminPasswordField" class="block text-xs font-semibold text-dune-200">
+              Код доступу куратора
+            </label>
+            <input
+              id="adminPasswordField"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Введіть код доступу..."
+              class="mt-1.5 min-h-[44px] w-full rounded-xl border border-teal-800 bg-abyss-950 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+            >
+            <p class="mt-1.5 text-[11px] text-slate-400">
+              Стандартний код доступу: <code class="rounded bg-abyss-800 px-1.5 py-0.5 text-emerald-300">admin123</code>.
+            </p>
+          </div>
+
+          <div class="flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onclick="closeAdminLoginModal()"
+              class="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-700"
+            >
+              Скасувати
+            </button>
+            <button
+              type="submit"
+              class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500"
+            >
+              <span aria-hidden="true">🔓</span>
+              <span>Увійти</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ПІДВАЛ З ПРИХОВАНИМИ ТРИГЕРАМИ ВХОДУ КУРАТОРА (5 ТАПІВ / КНОПКА)    -->
+    <!-- =================================================================== -->
+    <footer class="mt-auto rounded-2xl border border-teal-950/90 bg-abyss-950/80 px-4 py-3 text-xs text-slate-400">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="registerSecretFooterTap()"
+            title="TourHub · Версія сайту"
+            class="min-h-[34px] rounded-lg px-2 py-1 font-medium text-slate-400 transition hover:text-dune-200 focus:outline-none"
+          >
+            TourHub v4.0 · Сайт групи
+          </button>
+          <span id="secretTapHint" class="text-[11px] text-emerald-400/85"></span>
+        </div>
+
+        <div class="flex items-center justify-end">
+          <button
+            type="button"
+            onclick="openAdminLoginModal()"
+            class="min-h-[34px] rounded-lg px-2 py-1 text-[11px] text-slate-500 transition hover:bg-abyss-900 hover:text-dune-300 focus:outline-none"
+          >
+            Куратор
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ФІКСОВАНА НИЖНЯ НАВІГАЦІЙНА ПАНЕЛЬ ДЛЯ ЗРУЧНОЇ РОБОТИ НА ТЕЛЕФОНІ   -->
+  <!-- ===================================================================== -->
+  <div
+    class="fixed inset-x-0 bottom-0 z-40 border-t border-teal-900/80 bg-[#06121c]/95 px-3 pt-2 backdrop-blur-md"
+    style="padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));"
+  >
+    <div id="bottomNavGrid" class="mx-auto grid max-w-4xl grid-cols-2 gap-2">
+      <button
+        id="bottomNavArchiveBtn"
+        type="button"
+        onclick="setActiveSection('archive')"
+        class="flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400"
+      >
+        <span aria-hidden="true">🎒</span>
+        <span>Архів</span>
+      </button>
+      <button
+        id="bottomNavSeminarBtn"
+        type="button"
+        onclick="setActiveSection('seminar')"
+        class="flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400"
+      >
+        <span aria-hidden="true">🏕️</span>
+        <span>Семінар</span>
+        <span id="bottomSeminarCounter" class="rounded-full bg-abyss-950/50 px-2 py-0.5 text-[11px] font-bold text-dune-200">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- МОДУЛЬ АВТОЗБЕРЕЖЕННЯ ТА СИНХРОНІЗАЦІЇ В РЕАЛЬНОМУ ЧАСІ (FIRESTORE) -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const FIRESTORE_SAFE_TOTAL_BYTES = 780 * 1024; // Безпечний поріг для документа Firestore (~1 МБ ліміт)
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let sharedDocRef = null;
+    let unsubscribeShared = null;
+    let isApplyingRemoteSnapshot = false;
+    let isCloudConfigured = false;
+    let isCloudConnected = false;
+
+    const appId = typeof __app_id !== "undefined" && __app_id
+      ? String(__app_id)
+      : "tourhub-group-hub-uk";
+
+    function updateSyncStatusUI(mode, labelText) {
+      const badge = document.getElementById("syncModeBadge");
+      const dot = document.getElementById("liveStatusDot");
+
+      if (badge && labelText) {
+        badge.textContent = labelText;
+      }
+
+      if (badge) {
+        if (mode === "saved" || mode === "live") {
+          badge.className = "rounded-full border border-emerald-500/40 bg-emerald-950/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300";
+        } else if (mode === "syncing") {
+          badge.className = "rounded-full border border-sky-400/40 bg-sky-950/75 px-2.5 py-0.5 text-[11px] font-semibold text-sky-200";
+        } else {
+          badge.className = "rounded-full border border-dune-400/35 bg-amber-950/55 px-2.5 py-0.5 text-[11px] font-semibold text-dune-200";
+        }
+      }
+
+      if (dot) {
+        if (mode === "saved" || mode === "live") {
+          dot.className = "absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-abyss-950 bg-emerald-400";
+        } else if (mode === "syncing") {
+          dot.className = "absolute -bottom-1 -right-1 h-3 w-3 animate-pulse rounded-full border-2 border-abyss-950 bg-sky-400";
+        } else {
+          dot.className = "absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-abyss-950 bg-amber-400";
+        }
+      }
+    }
+
+    function buildSharedPayloadFromState(st) {
+      return {
+        app: "TourHub",
+        version: "4.0",
+        updatedAt: new Date().toISOString(),
+        activeSubjectId: st.activeSubjectId,
+        subjects: st.subjects,
+        materials: st.materials,
+        seminarClaims: st.seminarClaims
+      };
+    }
+
+    function estimateUtf8Bytes(str) {
+      try {
+        return new TextEncoder().encode(str).length;
+      } catch {
+        return str.length * 2;
+      }
+    }
+
+    async function pushCurrentStateToCloud() {
+      if (isApplyingRemoteSnapshot) return;
+
+      if (!currentUser || !sharedDocRef) {
+        if (!isCloudConfigured) {
+          updateSyncStatusUI("saved", "Збережено");
+        }
+        return;
+      }
+
+      try {
+        const payload = buildSharedPayloadFromState(window.TourHubApp.getState());
+        const serialized = JSON.stringify(payload);
+        const totalBytes = estimateUtf8Bytes(serialized);
+
+        if (totalBytes > FIRESTORE_SAFE_TOTAL_BYTES) {
+          updateSyncStatusUI("offline", "Офлайн-кеш · Великий PDF");
+          window.TourHubApp.showToast(
+            "Зміни збережено в браузері на цьому пристрої, але розмір PDF перевищує ліміт хмарної синхронізації (~780 КБ). Використовуйте менший PDF або посилання на документ для загального доступу.",
+            "info"
+          );
+          return;
+        }
+
+        updateSyncStatusUI("syncing", "Синхронізація…");
+        await setDoc(sharedDocRef, payload, { merge: false });
+        isCloudConnected = true;
+        updateSyncStatusUI("saved", "Збережено");
+      } catch (err) {
+        console.error("Помилка автозбереження у хмару:", err);
+        updateSyncStatusUI("offline", "Офлайн-кеш");
+      }
+    }
+
+    async function initRealtimeSync() {
+      if (typeof __firebase_config === "undefined" || !__firebase_config) {
+        isCloudConfigured = false;
+        isCloudConnected = false;
+        updateSyncStatusUI("saved", "Збережено");
+        return;
+      }
+
+      isCloudConfigured = true;
+      updateSyncStatusUI("syncing", "Синхронізація…");
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          isCloudConnected = false;
+          updateSyncStatusUI("offline", "Офлайн-кеш");
+          return;
+        }
+
+        // Суворий шлях згідно з правилами: /artifacts/{appId}/public/data/{collectionName}
+        sharedDocRef = doc(db, "artifacts", appId, "public", "data", "tourhub_group_state");
+
+        if (unsubscribeShared) {
+          unsubscribeShared();
+        }
+
+        unsubscribeShared = onSnapshot(
+          sharedDocRef,
+          (snapshot) => {
+            isCloudConnected = true;
+            if (!snapshot.exists()) {
+              setDoc(sharedDocRef, buildSharedPayloadFromState(window.TourHubApp.getState()), { merge: false })
+                .then(() => updateSyncStatusUI("saved", "Збережено"))
+                .catch(e => {
+                  console.error("Помилка первинної публікації стану:", e);
+                  updateSyncStatusUI("offline", "Офлайн-кеш");
+                });
+              return;
+            }
+
+            const remoteData = snapshot.data();
+            if (remoteData && Array.isArray(remoteData.subjects) && remoteData.subjects.length > 0) {
+              isApplyingRemoteSnapshot = true;
+              window.TourHubApp.applyRemoteSnapshot(remoteData);
+              isApplyingRemoteSnapshot = false;
+            }
+            updateSyncStatusUI("saved", "Збережено");
+          },
+          (error) => {
+            console.error("Помилка підписки на оновлення в реальному часі:", error);
+            isCloudConnected = false;
+            updateSyncStatusUI("offline", "Офлайн-кеш");
+          }
+        );
+      } catch (err) {
+        console.error("Помилка ініціалізації хмарної синхронізації:", err);
+        isCloudConnected = false;
+        updateSyncStatusUI("offline", "Офлайн-кеш");
+      }
+    }
+
+    window.TourHubSync = {
+      pushState: pushCurrentStateToCloud,
+      notifyLocalSaved: () => {
+        if (!isCloudConfigured || !isCloudConnected) {
+          updateSyncStatusUI(isCloudConfigured ? "offline" : "saved", isCloudConfigured ? "Офлайн-кеш" : "Збережено");
+        } else {
+          updateSyncStatusUI("syncing", "Синхронізація…");
+        }
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initRealtimeSync();
+    });
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- ОСНОВНА ЛОГІКА САЙТУ «TourHub · Груповий хаб»                           -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Ключ локального збереження, код доступу куратора та пороги розміру PDF.
+     */
+    const STORAGE_KEY = "tourhub_group_hub_v4_store";
+    const ADMIN_PASSCODE = "admin123";
+    const SECRET_TAP_THRESHOLD = 5;
+
+    // Орієнтовні пороги розміру PDF для інформування про localStorage (~5 МБ ліміт браузера) та Firestore (~1 МБ документ)
+    const PDF_CLOUD_WARN_BYTES = 550 * 1024;          // ~550 КБ сирого PDF (~730 КБ у base64)
+    const PDF_STORAGE_WARN_BYTES = 1.8 * 1024 * 1024;   // ~1.8 МБ сирого PDF (~2.4 МБ у base64)
+    const PDF_MAX_RECOMMENDED_BYTES = 3.5 * 1024 * 1024; // ~3.5 МБ — високий ризик переповнення localStorage
+
+    /**
+     * Початкові демонстраційні дані для туристичної групи.
+     */
+    function createInitialData() {
+      return {
+        activeSubjectId: "subj-intl-tourism",
+        activeSection: "archive",
+        isAdminAuthenticated: false,
+        editingMaterialId: null,
+        subjects: [
+          {
+            id: "subj-intl-tourism",
+            name: "Міжнародний туризм",
+            description: "Глобальні туристичні потоки, візові та митні аспекти, міжнародні організації"
+          },
+          {
+            id: "subj-hospitality",
+            name: "Готельно-ресторанна справа",
+            description: "Стандарти сервісу, операційне управління засобами розміщення та харчування"
+          },
+          {
+            id: "subj-tourism-stats",
+            name: "Статистика туризму",
+            description: "Показники в’їзного та виїзного туризму, сезонність, коефіцієнти завантаження"
+          },
+          {
+            id: "subj-intercultural",
+            name: "Міжкультурна комунікація",
+            description: "Етикет у подорожах, культурні норми, крос-культурна взаємодія в туризмі"
+          }
+        ],
+        materials: [
+          {
+            id: "mat-101",
+            subjectId: "subj-intl-tourism",
+            title: "Огляд світових туристичних макрорегіонів та тенденцій UNWTO",
+            type: "link",
+            content: "https://www.unwto.org/tourism-statistics",
+            note: "Актуальні аналітичні звіти та індикатори до теми 1–2",
+            pdfName: "",
+            pdfSize: 0,
+            pdfDataUrl: ""
+          },
+          {
+            id: "mat-102",
+            subjectId: "subj-intl-tourism",
+            title: "Конспект: Класифікація міжнародних туристів та екскурсантів",
+            type: "text",
+            content: "Турист — особа, яка здійснює поїздку за межі постійного місця проживання з ночівлею (від 24 годин до 1 року) з метою відпочинку, бізнесу, лікування чи навчання без оплачуваної діяльності у місці перебування. Одноденний відвідувач (екскурсант) не залишається на ніч.",
+            note: "Базове визначення для контрольної роботи та усних відповідей",
+            pdfName: "",
+            pdfSize: 0,
+            pdfDataUrl: ""
+          },
+          {
+            id: "mat-103",
+            subjectId: "subj-hospitality",
+            title: "Чек-лист прийому гостей у готелі та стандарти Front Office",
+            type: "note",
+            content: "Перевірити бронювання до прибуття гостя, підготувати ключ-карту, проінформувати про сніданок, Wi-Fi та правила виїзду.",
+            note: "Опорна нотатка для практичного заняття",
+            pdfName: "",
+            pdfSize: 0,
+            pdfDataUrl: ""
+          },
+          {
+            id: "mat-104",
+            subjectId: "subj-hospitality",
+            title: "Довідник категорій засобів розміщення та сервісних стандартів",
+            type: "link",
+            content: "https://www.hospitalitynet.org/",
+            note: "Міжнародні матеріали про готельний сервіс і ресторанний менеджмент",
+            pdfName: "",
+            pdfSize: 0,
+            pdfDataUrl: ""
+          },
+          {
+            id: "mat-105",
+            subjectId: "subj-tourism-stats",
+            title: "Формули розрахунку коефіцієнта завантаження номерного фонду (ADR, RevPAR)",
+            type: "text",
+            content: "Коефіцієнт завантаження = (Кількість проданих ночей / Загальна кількість доступних ночей) × 100%. RevPAR = Загальний дохід від номерів / Загальна кількість доступних номерів або ADR × Коефіцієнт завантаження.",
+            note: "Перевірте одиниці виміру перед розрахунком задач",
+            pdfName: "",
+            pdfSize: 0,
+            pdfDataUrl: ""
+          },
+          {
+            id: "mat-106",
+            subjectId: "subj-intercultural",
+            title: "Модель культурних вимірів Гертріда Гофстеде у сервісі",
+            type: "text",
+            content: "Ключові виміри: дистанція влади, індивідуалізм/колективізм, уникнення невизначеності, маскулінність/фемінність, довгострокова орієнтація та поблажливість. Допомагає уникати непорозумінь із туристами з різних країн.",
+            note: "Добре підходить для кейсів на семінарі",
+            pdfName: "",
+            pdfSize: 0,
+            pdfDataUrl: ""
+          }
+        ],
+        seminarClaims: [
+          {
+            id: "claim-201",
+            subjectId: "subj-intl-tourism",
+            studentName: "@taras_travel",
+            topic: "№1 — Фактори розвитку міжнародного туризму в сучасних умовах"
+          },
+          {
+            id: "claim-202",
+            subjectId: "subj-intl-tourism",
+            studentName: "Анна Ковальчук",
+            topic: "№3 — Діяльність Всесвітньої туристичної організації (UNWTO)"
+          },
+          {
+            id: "claim-203",
+            subjectId: "subj-hospitality",
+            studentName: "@sofia_hotel",
+            topic: "№2 — Організаційна структура служби прийому та розміщення"
+          },
+          {
+            id: "claim-204",
+            subjectId: "subj-tourism-stats",
+            studentName: "Максим Ткач",
+            topic: "№1 — Система статистичних показників туристичної діяльності"
+          }
+        ]
+      };
+    }
+
+    /**
+     * Форматування розміру файлу у зручний вигляд (Б, КБ, МБ).
+     */
+    function formatFileSize(bytes) {
+      const num = Number(bytes) || 0;
+      if (num <= 0) return "0 Б";
+      if (num < 1024) return `${num} Б`;
+      if (num < 1024 * 1024) return `${(num / 1024).toFixed(1)} КБ`;
+      return `${(num / (1024 * 1024)).toFixed(2)} МБ`;
+    }
+
+    /**
+     * Перевірка коректності PDF Data URL.
+     */
+    function isValidPdfDataUrl(dataUrl) {
+      if (typeof dataUrl !== "string" || !dataUrl.trim()) return false;
+      const clean = dataUrl.trim();
+      return /^data:application\/pdf(;[^,]+)?,[\s\S]+$/i.test(clean);
+    }
+
+    /**
+     * Оцінка заповненості локального сховища браузера (localStorage).
+     */
+    function getLocalStorageUsageInfo() {
+      let totalChars = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const k = localStorage.key(i);
+          const v = localStorage.getItem(k) || "";
+          totalChars += (k ? k.length : 0) + v.length;
+        }
+      } catch {
+        totalChars = 0;
+      }
+      const approxBytes = totalChars * 2;
+      const approxLimitBytes = 5 * 1024 * 1024;
+      const percent = Math.min(100, Math.round((approxBytes / approxLimitBytes) * 100));
+      return {
+        approxBytes,
+        approxLimitBytes,
+        percent
+      };
+    }
+
+    /**
+     * Формує повідомлення про сумісність PDF-файлу із localStorage та хмарною синхронізацією.
+     */
+    function buildPdfCapacityNotice(rawBytes) {
+      const sizeText = formatFileSize(rawBytes);
+      const storageInfo = getLocalStorageUsageInfo();
+      const baseLine = `Файл: ${sizeText} · Зайнято localStorage: ~${formatFileSize(storageInfo.approxBytes)} з ~5 МБ (${storageInfo.percent}%).`;
+
+      if (rawBytes > PDF_MAX_RECOMMENDED_BYTES) {
+        return {
+          level: "danger",
+          text: `${baseLine} Увага: дуже великий PDF (>3.5 МБ) може не зберегтися у localStorage браузера і не передасться в хмару. Рекомендуємо стиснути PDF або вказати посилання на документ.`
+        };
+      }
+
+      if (rawBytes > PDF_STORAGE_WARN_BYTES) {
+        return {
+          level: "warning",
+          text: `${baseLine} Попередження: великий PDF (~${sizeText}) у форматі Data URL збільшує обсяг у ~1.33 раза й може швидко заповнити localStorage або не синхронізуватися в хмарі (~1 МБ ліміт документа).`
+        };
+      }
+
+      if (rawBytes > PDF_CLOUD_WARN_BYTES) {
+        return {
+          level: "warning",
+          text: `${baseLine} Примітка: файл збережеться у браузері автоматично, але через розмір у Data URL може не поміститися в спільну хмарну синхронізацію (~1 МБ ліміт). Для групи краще використовувати компактний PDF або посилання.`
+        };
+      }
+
+      return {
+        level: "ok",
+        text: `${baseLine} Розмір оптимальний для автоматичного збереження та спільної синхронізації.`
+      };
+    }
+
+    /**
+     * Читання обраного локального PDF-файлу через FileReader.readAsDataURL.
+     */
+    function readPdfFileAsAttachment(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          reject(new Error("Файл не обрано."));
+          return;
+        }
+
+        const isPdfMime = file.type === "application/pdf";
+        const isPdfExt = /\.pdf$/i.test(file.name || "");
+        if (!isPdfMime && !isPdfExt) {
+          reject(new Error("Оберіть файл у форматі PDF (.pdf)."));
+          return;
+        }
+
+        if (file.size === 0) {
+          reject(new Error("Обраний PDF-файл порожній."));
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function () {
+          const resultStr = typeof reader.result === "string" ? reader.result : "";
+          let normalizedDataUrl = resultStr;
+          if (normalizedDataUrl.startsWith("data:;base64,")) {
+            normalizedDataUrl = normalizedDataUrl.replace("data:;base64,", "data:application/pdf;base64,");
+          }
+          if (!isValidPdfDataUrl(normalizedDataUrl)) {
+            reject(new Error("Не вдалося сформувати коректний PDF-дані з файлу."));
+            return;
+          }
+          resolve({
+            pdfName: (file.name || "document.pdf").trim(),
+            pdfSize: Number(file.size) || 0,
+            pdfDataUrl: normalizedDataUrl
+          });
+        };
+        reader.onerror = function () {
+          reject(new Error("Помилка читання локального PDF-файлу."));
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let draftAddPdf = null;
+    let draftEditPdfMap = {};
+
+    /**
+     * Нормалізація та валідація структури даних.
+     */
+    function normalizeDataset(rawObj, fallback) {
+      if (!rawObj || typeof rawObj !== "object" || !Array.isArray(rawObj.subjects) || rawObj.subjects.length === 0) {
+        return null;
+      }
+
+      const subjects = rawObj.subjects
+        .filter(s => s && typeof s.name === "string" && s.name.trim())
+        .map((s, idx) => ({
+          id: typeof s.id === "string" && s.id.trim() ? s.id.trim() : `subj-item-${idx + 1}`,
+          name: s.name.trim(),
+          description: typeof s.description === "string" ? s.description.trim() : ""
+        }));
+
+      if (subjects.length === 0) return null;
+
+      const validIds = new Set(subjects.map(s => s.id));
+      const activeSubjectId = (typeof rawObj.activeSubjectId === "string" && validIds.has(rawObj.activeSubjectId))
+        ? rawObj.activeSubjectId
+        : (fallback && fallback.activeSubjectId && validIds.has(fallback.activeSubjectId) ? fallback.activeSubjectId : subjects[0].id);
+
+      const materials = Array.isArray(rawObj.materials)
+        ? rawObj.materials
+            .filter(m => m && typeof m.title === "string" && m.title.trim())
+            .map((m, idx) => {
+              const mappedSubjId = (typeof m.subjectId === "string" && validIds.has(m.subjectId))
+                ? m.subjectId
+                : subjects[0].id;
+
+              const hasValidPdf = isValidPdfDataUrl(m.pdfDataUrl);
+              const rawType = ["pdf", "link", "text", "note"].includes(m.type) ? m.type : (hasValidPdf ? "pdf" : "text");
+
+              return {
+                id: typeof m.id === "string" && m.id.trim() ? m.id.trim() : `mat-item-${idx + 1}`,
+                subjectId: mappedSubjId,
+                title: m.title.trim(),
+                type: rawType,
+                content: typeof m.content === "string" ? m.content.trim() : "",
+                note: typeof m.note === "string" ? m.note.trim() : "",
+                pdfName: hasValidPdf ? (typeof m.pdfName === "string" && m.pdfName.trim() ? m.pdfName.trim() : "material.pdf") : "",
+                pdfSize: hasValidPdf ? (Number(m.pdfSize) || 0) : 0,
+                pdfDataUrl: hasValidPdf ? m.pdfDataUrl.trim() : ""
+              };
+            })
+        : [];
+
+      const seminarClaims = Array.isArray(rawObj.seminarClaims)
+        ? rawObj.seminarClaims
+            .filter(c => c && typeof c.studentName === "string" && c.studentName.trim() && typeof c.topic === "string" && c.topic.trim())
+            .map((c, idx) => {
+              const mappedSubjId = (typeof c.subjectId === "string" && validIds.has(c.subjectId))
+                ? c.subjectId
+                : subjects[0].id;
+              return {
+                id: typeof c.id === "string" && c.id.trim() ? c.id.trim() : `claim-item-${idx + 1}`,
+                subjectId: mappedSubjId,
+                studentName: c.studentName.trim(),
+                topic: c.topic.trim()
+              };
+            })
+        : [];
+
+      return {
+        activeSubjectId,
+        subjects,
+        materials,
+        seminarClaims
+      };
+    }
+
+    function loadInitialState() {
+      const initial = createInitialData();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return initial;
+        const parsed = JSON.parse(raw);
+        const normalized = normalizeDataset(parsed, initial);
+        if (!normalized) return initial;
+
+        const validSection = ["archive", "seminar", "admin"].includes(parsed.activeSection)
+          ? parsed.activeSection
+          : "archive";
+
+        const isAdmin = Boolean(parsed.isAdminAuthenticated);
+        const resolvedSection = validSection === "admin" && !isAdmin ? "archive" : validSection;
+
+        return {
+          activeSubjectId: normalized.activeSubjectId,
+          activeSection: resolvedSection,
+          isAdminAuthenticated: isAdmin,
+          editingMaterialId: null,
+          subjects: normalized.subjects,
+          materials: normalized.materials,
+          seminarClaims: normalized.seminarClaims
+        };
+      } catch (err) {
+        console.error("Помилка зчитування збережених даних:", err);
+        return initial;
+      }
+    }
+
+    let state = loadInitialState();
+    let toastTimer = null;
+    let secretTapCount = 0;
+    let secretTapResetTimer = null;
+
+    /**
+     * Миттєве автозбереження стану в браузері (localStorage).
+     */
+    function persistLocalAutoSave() {
+      try {
+        const payload = {
+          activeSubjectId: state.activeSubjectId,
+          activeSection: state.activeSection,
+          isAdminAuthenticated: state.isAdminAuthenticated,
+          subjects: state.subjects,
+          materials: state.materials,
+          seminarClaims: state.seminarClaims
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        if (window.TourHubSync && typeof window.TourHubSync.notifyLocalSaved === "function") {
+          window.TourHubSync.notifyLocalSaved();
+        }
+      } catch (err) {
+        console.error("Помилка автозбереження у сховище браузера:", err);
+        showToast(
+          "Не вдалося зберегти зміни у пам’ять браузера (можливо, заповнений ліміт для PDF). Видаліть великий PDF або використайте менший файл.",
+          "error"
+        );
+      }
+    }
+
+    /**
+     * Єдина точка автозбереження змін + рендер + хмарна синхронізація.
+     */
+    function autoSaveAndCommit(syncRemote = true) {
+      persistLocalAutoSave();
+      renderAll();
+      if (syncRemote && window.TourHubSync && typeof window.TourHubSync.pushState === "function") {
+        window.TourHubSync.pushState();
+      }
+    }
+
+    /**
+     * Застосування оновлення зі спільного реального каналу (Firestore) без петлі зворотного запису.
+     */
+    function applyRemoteSnapshot(remotePayload) {
+      const normalized = normalizeDataset(remotePayload, state);
+      if (!normalized) return;
+
+      const currentSerialized = JSON.stringify({
+        subjects: state.subjects,
+        materials: state.materials,
+        seminarClaims: state.seminarClaims
+      });
+      const remoteSerialized = JSON.stringify({
+        subjects: normalized.subjects,
+        materials: normalized.materials,
+        seminarClaims: normalized.seminarClaims
+      });
+
+      if (currentSerialized === remoteSerialized) return;
+
+      state.subjects = normalized.subjects;
+      state.materials = normalized.materials;
+      state.seminarClaims = normalized.seminarClaims;
+
+      const stillValidActiveSubj = state.subjects.some(s => s.id === state.activeSubjectId);
+      if (!stillValidActiveSubj) {
+        state.activeSubjectId = state.subjects[0].id;
+      }
+
+      if (state.editingMaterialId && !state.materials.some(m => m.id === state.editingMaterialId)) {
+        state.editingMaterialId = null;
+      }
+
+      persistLocalAutoSave();
+      renderAll();
+    }
+
+    /**
+     * Відкриття прикріпленого PDF у новій вкладці через Blob URL.
+     */
+    function openAttachedPdfInTab(materialId) {
+      const mat = state.materials.find(m => m.id === materialId);
+      if (!mat || !isValidPdfDataUrl(mat.pdfDataUrl)) {
+        showToast("PDF-файл не знайдено або пошкоджений.", "error");
+        return;
+      }
+
+      try {
+        const base64Part = mat.pdfDataUrl.split(",")[1] || "";
+        const binaryStr = atob(base64Part);
+        const len = binaryStr.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i += 1) {
+          bytes[i] = binaryStr.charCodeAt(i);
+        }
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        const blobUrl = URL.createObjectURL(blob);
+        const opened = window.open(blobUrl, "_blank", "noopener,noreferrer");
+        if (!opened) {
+          const fallbackLink = document.createElement("a");
+          fallbackLink.href = blobUrl;
+          fallbackLink.target = "_blank";
+          fallbackLink.rel = "noopener noreferrer";
+          document.body.appendChild(fallbackLink);
+          fallbackLink.click();
+          document.body.removeChild(fallbackLink);
+        }
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      } catch (err) {
+        console.error("Помилка відкриття PDF у вкладці:", err);
+        showToast("Не вдалося відкрити PDF у новій вкладці. Спробуйте завантажити файл.", "error");
+      }
+    }
+
+    function generateId(prefix) {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isSafeHttpUrl(urlStr) {
+      try {
+        const parsed = new URL(String(urlStr).trim());
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    function showToast(message, variant = "info") {
+      const banner = document.getElementById("toastBanner");
+      if (!banner) return;
+
+      const styles = {
+        success: "border-emerald-500/45 bg-emerald-950/90 text-emerald-100",
+        error: "border-rose-500/45 bg-rose-950/90 text-rose-100",
+        info: "border-dune-400/35 bg-abyss-900/95 text-dune-200"
+      };
+
+      banner.className = `mb-4 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg transition-all ${styles[variant] || styles.info}`;
+      banner.textContent = message;
+      banner.classList.remove("hidden");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 4200);
+    }
+
+    function getActiveSubject() {
+      if (!state.subjects.length) return null;
+      const found = state.subjects.find(s => s.id === state.activeSubjectId);
+      if (found) return found;
+      state.activeSubjectId = state.subjects[0].id;
+      return state.subjects[0];
+    }
+
+    /**
+     * Прихований вхід куратора (5 тапів у футері / Ctrl+Alt+A / посилання «Куратор»).
+     */
+    function registerSecretFooterTap() {
+      if (state.isAdminAuthenticated) {
+        setActiveSection("admin");
+        showToast("Розділ керування куратора відкрито.", "info");
+        return;
+      }
+
+      secretTapCount += 1;
+      const hintEl = document.getElementById("secretTapHint");
+
+      if (secretTapResetTimer) clearTimeout(secretTapResetTimer);
+      secretTapResetTimer = setTimeout(() => {
+        secretTapCount = 0;
+        if (hintEl) hintEl.textContent = "";
+      }, 2500);
+
+      if (secretTapCount >= SECRET_TAP_THRESHOLD) {
+        secretTapCount = 0;
+        if (hintEl) hintEl.textContent = "";
+        openAdminLoginModal();
+      } else if (hintEl) {
+        const left = SECRET_TAP_THRESHOLD - secretTapCount;
+        hintEl.textContent = `Ще ${left} натискань для входу куратора...`;
+      }
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.ctrlKey && event.altKey && (event.key === "a" || event.key === "A" || event.key === "ф" || event.key === "Ф")) {
+        event.preventDefault();
+        if (!state.isAdminAuthenticated) {
+          openAdminLoginModal();
+        } else {
+          setActiveSection("admin");
+        }
+      } else if (event.key === "Escape") {
+        closeAdminLoginModal();
+      }
+    });
+
+    function openAdminLoginModal() {
+      const modal = document.getElementById("adminLoginModal");
+      const input = document.getElementById("adminPasswordField");
+      if (!modal || !input) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      input.value = "";
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function closeAdminLoginModal() {
+      const modal = document.getElementById("adminLoginModal");
+      const input = document.getElementById("adminPasswordField");
+      if (input) input.value = "";
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function handleLoginBackdropClick(event) {
+      if (event.target && event.target.id === "adminLoginModal") {
+        closeAdminLoginModal();
+      }
+    }
+
+    function handleAdminLoginSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById("adminPasswordField");
+      const entered = (input?.value || "").trim();
+
+      if (entered === ADMIN_PASSCODE) {
+        state.isAdminAuthenticated = true;
+        state.activeSection = "admin";
+        state.editingMaterialId = null;
+        closeAdminLoginModal();
+        autoSaveAndCommit(false);
+        showToast("Вхід куратора підтверджено. Відкрито розділ керування.", "success");
+      } else {
+        showToast("Невірний код доступу куратора.", "error");
+        if (input) {
+          input.select();
+          input.focus();
+        }
+      }
+    }
+
+    function logoutAdmin() {
+      state.isAdminAuthenticated = false;
+      state.editingMaterialId = null;
+      if (state.activeSection === "admin") {
+        state.activeSection = "archive";
+      }
+      draftAddPdf = null;
+      draftEditPdfMap = {};
+      autoSaveAndCommit(false);
+      showToast("Ви вийшли з режиму куратора.", "info");
+    }
+
+    /**
+     * Навігація між розділами сайту («Архів», «Семінар», а для куратора ще й «Керування»).
+     */
+    function setActiveSection(section) {
+      if (section === "admin" && !state.isAdminAuthenticated) {
+        openAdminLoginModal();
+        return;
+      }
+
+      if (section === "seminar") {
+        state.activeSection = "seminar";
+      } else if (section === "admin" && state.isAdminAuthenticated) {
+        state.activeSection = "admin";
+      } else {
+        state.activeSection = "archive";
+      }
+
+      persistLocalAutoSave();
+      renderNavigationBars();
+      renderSectionsVisibility();
+      if (state.activeSection === "admin") {
+        renderAdminWorkspace(getActiveSubject());
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Дії студента: вибір предмета, копіювання, запис і звільнення питання семінару.
+     */
+    function selectSubject(subjectId) {
+      if (!state.subjects.some(s => s.id === subjectId)) return;
+      state.activeSubjectId = subjectId;
+      state.editingMaterialId = null;
+      autoSaveAndCommit(true);
+    }
+
+    function copyMaterialLink(materialId) {
+      const mat = state.materials.find(m => m.id === materialId);
+      if (!mat || !mat.content) return;
+
+      let copied = false;
+      try {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = mat.content;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(tempInput);
+      } catch {
+        copied = false;
+      }
+
+      if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(mat.content)
+          .then(() => showToast("Посилання скопійовано.", "success"))
+          .catch(() => showToast("Не вдалося скопіювати посилання.", "error"));
+        return;
+      }
+
+      if (copied) {
+        showToast("Посилання скопійовано.", "success");
+      } else {
+        showToast("Не вдалося скопіювати посилання.", "error");
+      }
+    }
+
+    function handleStudentClaimTopic(event) {
+      event.preventDefault();
+      const activeSubject = getActiveSubject();
+      if (!activeSubject) return;
+
+      const nameInput = document.getElementById("claimStudentInput");
+      const topicInput = document.getElementById("claimTopicInput");
+
+      const studentName = (nameInput?.value || "").trim();
+      const topic = (topicInput?.value || "").trim();
+
+      if (!studentName || !topic) {
+        showToast("Вкажіть ім’я або @нік та номер/назву питання.", "error");
+        return;
+      }
+
+      const duplicate = state.seminarClaims.some(
+        c => c.subjectId === activeSubject.id && c.topic.toLowerCase() === topic.toLowerCase()
+      );
+      if (duplicate) {
+        showToast("Це питання вже записане у списку цього семінару.", "error");
+        return;
+      }
+
+      state.seminarClaims.push({
+        id: generateId("claim"),
+        subjectId: activeSubject.id,
+        studentName,
+        topic
+      });
+
+      if (topicInput) topicInput.value = "";
+      autoSaveAndCommit(true);
+      showToast(`Питання «${topic}» записано та автоматично збережено.`, "success");
+    }
+
+    function releaseSeminarClaim(claimId) {
+      const idx = state.seminarClaims.findIndex(c => c.id === claimId);
+      if (idx === -1) return;
+      const removed = state.seminarClaims[idx];
+      state.seminarClaims.splice(idx, 1);
+      autoSaveAndCommit(true);
+      showToast(`Запис «${removed.topic}» звільнено та збережено.`, "info");
+    }
+
+    /**
+     * Дії куратора (доступні лише при state.isAdminAuthenticated === true).
+     */
+    function requireAdmin() {
+      if (!state.isAdminAuthenticated) {
+        showToast("Ця дія доступна лише куратору.", "error");
+        return false;
+      }
+      return true;
+    }
+
+    function renderAddPdfStatusBox() {
+      const box = document.getElementById("adminAddPdfStatusBox");
+      if (!box) return;
+
+      if (!draftAddPdf) {
+        const info = getLocalStorageUsageInfo();
+        box.innerHTML = `
+          <div class="rounded-xl border border-teal-900/70 bg-abyss-900/60 p-2.5 text-[11px] text-slate-400">
+            PDF не обрано · Зайнято localStorage: ~${formatFileSize(info.approxBytes)} з ~5 МБ (${info.percent}%). Великі PDF (>1.8 МБ) можуть переповнити localStorage або не поміститися в хмарну синхронізацію (~1 МБ).
+          </div>
+        `;
+        return;
+      }
+
+      const notice = buildPdfCapacityNotice(draftAddPdf.pdfSize);
+      const styleMap = {
+        ok: "border-emerald-500/35 bg-emerald-950/45 text-emerald-200",
+        warning: "border-amber-500/40 bg-amber-950/45 text-amber-200",
+        danger: "border-rose-500/45 bg-rose-950/50 text-rose-200"
+      };
+
+      box.innerHTML = `
+        <div class="flex flex-col gap-2 rounded-xl border p-2.5 text-xs ${styleMap[notice.level] || styleMap.ok}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0 font-semibold">
+              📄 ${escapeHtml(draftAddPdf.pdfName)} <span class="font-normal opacity-85">(${formatFileSize(draftAddPdf.pdfSize)})</span>
+            </div>
+            <button
+              type="button"
+              onclick="clearDraftAddPdf()"
+              class="shrink-0 rounded-lg border border-current/30 bg-abyss-950/60 px-2 py-1 text-[11px] font-semibold hover:bg-abyss-950"
+            >
+              Прибрати PDF
+            </button>
+          </div>
+          <p class="text-[11px] leading-relaxed opacity-95">${escapeHtml(notice.text)}</p>
+        </div>
+      `;
+    }
+
+    async function handleAdminAddPdfChange(event) {
+      if (!requireAdmin()) {
+        event.target.value = "";
+        return;
+      }
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+
+      try {
+        const attachment = await readPdfFileAsAttachment(file);
+        draftAddPdf = attachment;
+
+        const typeSelect = document.getElementById("adminMatType");
+        if (typeSelect && (typeSelect.value === "link" || typeSelect.value === "text")) {
+          typeSelect.value = "pdf";
+        }
+
+        const titleInput = document.getElementById("adminMatTitle");
+        if (titleInput && !titleInput.value.trim()) {
+          titleInput.value = attachment.pdfName.replace(/\.pdf$/i, "");
+        }
+
+        renderAddPdfStatusBox();
+        showToast(`PDF «${attachment.pdfName}» готовий до збереження.`, "success");
+      } catch (err) {
+        draftAddPdf = null;
+        renderAddPdfStatusBox();
+        showToast(err.message || "Не вдалося прочитати PDF-файл.", "error");
+      }
+    }
+
+    function clearDraftAddPdf() {
+      draftAddPdf = null;
+      renderAddPdfStatusBox();
+    }
+
+    async function handleAdminEditPdfChange(event, materialId) {
+      if (!requireAdmin()) {
+        event.target.value = "";
+        return;
+      }
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+
+      try {
+        const attachment = await readPdfFileAsAttachment(file);
+        draftEditPdfMap[materialId] = { mode: "replace", data: attachment };
+
+        const typeSelect = document.getElementById(`editMatType-${materialId}`);
+        if (typeSelect && (typeSelect.value === "link" || typeSelect.value === "text")) {
+          typeSelect.value = "pdf";
+        }
+
+        renderArchiveSection(getActiveSubject());
+        showToast(`Новий PDF «${attachment.pdfName}» обрано — натисніть «Зберегти зміни» для автозбереження.`, "success");
+      } catch (err) {
+        showToast(err.message || "Не вдалося прочитати PDF-файл.", "error");
+      }
+    }
+
+    function markAdminRemoveMaterialPdf(materialId) {
+      if (!requireAdmin()) return;
+      draftEditPdfMap[materialId] = { mode: "remove", data: null };
+      renderArchiveSection(getActiveSubject());
+    }
+
+    function handleAdminAddSubject(event) {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+
+      const nameInput = document.getElementById("adminNewSubjectName");
+      const descInput = document.getElementById("adminNewSubjectDesc");
+
+      const name = (nameInput?.value || "").trim();
+      const description = (descInput?.value || "").trim();
+
+      if (!name) {
+        showToast("Введіть назву предмета.", "error");
+        return;
+      }
+
+      const exists = state.subjects.some(s => s.name.toLowerCase() === name.toLowerCase());
+      if (exists) {
+        showToast("Такий предмет уже є у списку.", "error");
+        return;
+      }
+
+      const created = {
+        id: generateId("subj"),
+        name,
+        description
+      };
+
+      state.subjects.push(created);
+      state.activeSubjectId = created.id;
+      autoSaveAndCommit(true);
+      showToast(`Предмет «${name}» додано та збережено.`, "success");
+    }
+
+    function handleAdminDeleteSubject(subjectId) {
+      if (!requireAdmin()) return;
+      if (state.subjects.length <= 1) {
+        showToast("У курсі має залишатися хоча б один предмет.", "error");
+        return;
+      }
+
+      const target = state.subjects.find(s => s.id === subjectId);
+      if (!target) return;
+
+      state.subjects = state.subjects.filter(s => s.id !== subjectId);
+      state.materials = state.materials.filter(m => m.subjectId !== subjectId);
+      state.seminarClaims = state.seminarClaims.filter(c => c.subjectId !== subjectId);
+
+      if (state.activeSubjectId === subjectId) {
+        state.activeSubjectId = state.subjects[0].id;
+      }
+      if (state.editingMaterialId && !state.materials.some(m => m.id === state.editingMaterialId)) {
+        state.editingMaterialId = null;
+      }
+
+      autoSaveAndCommit(true);
+      showToast(`Предмет «${target.name}» видалено, зміни збережено.`, "info");
+    }
+
+    function handleAdminAddMaterial(event) {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+
+      const subjSelect = document.getElementById("adminMatSubject");
+      const titleInput = document.getElementById("adminMatTitle");
+      const typeSelect = document.getElementById("adminMatType");
+      const contentInput = document.getElementById("adminMatContent");
+      const noteInput = document.getElementById("adminMatNote");
+
+      const subjectId = (subjSelect?.value || "").trim();
+      const title = (titleInput?.value || "").trim();
+      const chosenType = ["pdf", "link", "text", "note"].includes(typeSelect?.value) ? typeSelect.value : "text";
+      const content = (contentInput?.value || "").trim();
+      const note = (noteInput?.value || "").trim();
+
+      const hasPdf = Boolean(draftAddPdf && isValidPdfDataUrl(draftAddPdf.pdfDataUrl));
+
+      if (!subjectId || !title) {
+        showToast("Оберіть предмет і вкажіть заголовок матеріалу.", "error");
+        return;
+      }
+
+      if (!content && !hasPdf) {
+        showToast("Прикріпіть PDF-файл або вкажіть посилання / текст матеріалу.", "error");
+        return;
+      }
+
+      const finalType = chosenType === "pdf" && !hasPdf ? "text" : chosenType;
+
+      state.materials.unshift({
+        id: generateId("mat"),
+        subjectId,
+        title,
+        type: finalType,
+        content,
+        note,
+        pdfName: hasPdf ? draftAddPdf.pdfName : "",
+        pdfSize: hasPdf ? draftAddPdf.pdfSize : 0,
+        pdfDataUrl: hasPdf ? draftAddPdf.pdfDataUrl : ""
+      });
+
+      draftAddPdf = null;
+      state.activeSubjectId = subjectId;
+      state.activeSection = "archive";
+      autoSaveAndCommit(true);
+      showToast(`Матеріал «${title}» додано та автоматично збережено.`, "success");
+    }
+
+    function startAdminEditMaterial(materialId) {
+      if (!requireAdmin()) return;
+      const mat = state.materials.find(m => m.id === materialId);
+      if (!mat) return;
+
+      state.activeSubjectId = mat.subjectId;
+      state.activeSection = "archive";
+      state.editingMaterialId = materialId;
+      delete draftEditPdfMap[materialId];
+      renderAll();
+
+      setTimeout(() => {
+        document.getElementById(`editMatForm-${materialId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
+    }
+
+    function cancelAdminEditMaterial() {
+      if (state.editingMaterialId) {
+        delete draftEditPdfMap[state.editingMaterialId];
+      }
+      state.editingMaterialId = null;
+      renderAll();
+    }
+
+    function handleAdminSaveEditedMaterial(event, materialId) {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+
+      const mat = state.materials.find(m => m.id === materialId);
+      if (!mat) return;
+
+      const titleVal = (document.getElementById(`editMatTitle-${materialId}`)?.value || "").trim();
+      const typeVal = document.getElementById(`editMatType-${materialId}`)?.value;
+      const contentVal = (document.getElementById(`editMatContent-${materialId}`)?.value || "").trim();
+      const noteVal = (document.getElementById(`editMatNote-${materialId}`)?.value || "").trim();
+
+      let nextPdfName = mat.pdfName || "";
+      let nextPdfSize = mat.pdfSize || 0;
+      let nextPdfDataUrl = isValidPdfDataUrl(mat.pdfDataUrl) ? mat.pdfDataUrl : "";
+
+      const editDraft = draftEditPdfMap[materialId];
+      if (editDraft) {
+        if (editDraft.mode === "remove") {
+          nextPdfName = "";
+          nextPdfSize = 0;
+          nextPdfDataUrl = "";
+        } else if (editDraft.mode === "replace" && editDraft.data && isValidPdfDataUrl(editDraft.data.pdfDataUrl)) {
+          nextPdfName = editDraft.data.pdfName;
+          nextPdfSize = editDraft.data.pdfSize;
+          nextPdfDataUrl = editDraft.data.pdfDataUrl;
+        }
+      }
+
+      if (!titleVal) {
+        showToast("Заголовок матеріалу не може бути порожнім.", "error");
+        return;
+      }
+
+      if (!contentVal && !nextPdfDataUrl) {
+        showToast("Додайте PDF-файл або заповніть посилання / текст матеріалу.", "error");
+        return;
+      }
+
+      const normalizedType = ["pdf", "link", "text", "note"].includes(typeVal) ? typeVal : mat.type;
+      mat.title = titleVal;
+      mat.type = normalizedType === "pdf" && !nextPdfDataUrl ? "text" : normalizedType;
+      mat.content = contentVal;
+      mat.note = noteVal;
+      mat.pdfName = nextPdfName;
+      mat.pdfSize = nextPdfSize;
+      mat.pdfDataUrl = nextPdfDataUrl;
+
+      delete draftEditPdfMap[materialId];
+      state.editingMaterialId = null;
+
+      autoSaveAndCommit(true);
+      showToast(`Матеріал «${mat.title}» оновлено та збережено.`, "success");
+    }
+
+    function handleAdminDeleteMaterial(materialId) {
+      if (!requireAdmin()) return;
+
+      const target = state.materials.find(m => m.id === materialId);
+      if (!target) return;
+
+      state.materials = state.materials.filter(m => m.id !== materialId);
+      delete draftEditPdfMap[materialId];
+      if (state.editingMaterialId === materialId) {
+        state.editingMaterialId = null;
+      }
+
+      autoSaveAndCommit(true);
+      showToast(`Матеріал «${target.title}» видалено, зміни збережено.`, "info");
+    }
+
+    function handleAdminClearSeminarBySubject(subjectId) {
+      if (!requireAdmin()) return;
+
+      const subj = state.subjects.find(s => s.id === subjectId);
+      const before = state.seminarClaims.length;
+      state.seminarClaims = state.seminarClaims.filter(c => c.subjectId !== subjectId);
+
+      if (state.seminarClaims.length === before) {
+        showToast("Список питань по цьому предмету вже порожній.", "info");
+        return;
+      }
+
+      autoSaveAndCommit(true);
+      showToast(`Список питань семінару по предмету «${subj ? subj.name : ""}» очищено та збережено.`, "info");
+    }
+
+    function handleAdminRestoreDemoData() {
+      if (!requireAdmin()) return;
+      const fresh = createInitialData();
+      state.subjects = fresh.subjects;
+      state.materials = fresh.materials;
+      state.seminarClaims = fresh.seminarClaims;
+      state.activeSubjectId = fresh.activeSubjectId;
+      state.editingMaterialId = null;
+      draftAddPdf = null;
+      draftEditPdfMap = {};
+      autoSaveAndCommit(true);
+      showToast("Початкові дані відновлено та збережено.", "info");
+    }
+
+    /**
+     * Рендеринг усього сайту.
+     */
+    function renderAll() {
+      if (state.activeSection === "admin" && !state.isAdminAuthenticated) {
+        state.activeSection = "archive";
+      }
+      const activeSubject = getActiveSubject();
+      renderHeaderAndCounters(activeSubject);
+      renderSubjectsList(activeSubject);
+      renderNavigationBars();
+      renderSectionsVisibility();
+      renderArchiveSection(activeSubject);
+      renderSeminarSection(activeSubject);
+      renderAdminWorkspace(activeSubject);
+    }
+
+    function renderHeaderAndCounters(activeSubject) {
+      const subjCountEl = document.getElementById("headerSubjectsCount");
+      const matCountEl = document.getElementById("headerMaterialsCount");
+      const claimCountEl = document.getElementById("headerClaimsCount");
+      const activeBadgeEl = document.getElementById("activeSubjectBadge");
+      const bottomSemCounter = document.getElementById("bottomSeminarCounter");
+      const desktopSemCounter = document.getElementById("desktopSeminarCounter");
+
+      if (subjCountEl) subjCountEl.textContent = String(state.subjects.length);
+      if (matCountEl) matCountEl.textContent = String(state.materials.length);
+      if (claimCountEl) claimCountEl.textContent = String(state.seminarClaims.length);
+
+      if (activeBadgeEl) {
+        activeBadgeEl.textContent = activeSubject ? `Активний: ${activeSubject.name}` : "Предмет не обрано";
+      }
+
+      const currentSubjectClaims = activeSubject
+        ? state.seminarClaims.filter(c => c.subjectId === activeSubject.id).length
+        : 0;
+
+      if (bottomSemCounter) bottomSemCounter.textContent = String(currentSubjectClaims);
+      if (desktopSemCounter) desktopSemCounter.textContent = String(currentSubjectClaims);
+    }
+
+    function renderSubjectsList(activeSubject) {
+      const container = document.getElementById("subjectsContainer");
+      if (!container) return;
+
+      container.innerHTML = state.subjects.map(subj => {
+        const isSelected = activeSubject && subj.id === activeSubject.id;
+        const matCount = state.materials.filter(m => m.subjectId === subj.id).length;
+        const claimCount = state.seminarClaims.filter(c => c.subjectId === subj.id).length;
+
+        const btnClasses = isSelected
+          ? "border-dune-300/80 bg-emerald-600 text-white shadow-md shadow-emerald-950/60"
+          : "border-teal-800/80 bg-abyss-950/85 text-slate-200 hover:border-teal-600 hover:bg-abyss-850";
+
+        const badgeClasses = isSelected
+          ? "bg-abyss-950/35 text-white"
+          : "bg-abyss-850 text-dune-200";
+
+        return `
+          <button
+            type="button"
+            onclick="selectSubject('${escapeHtml(subj.id)}')"
+            aria-pressed="${isSelected ? "true" : "false"}"
+            class="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${btnClasses}"
+          >
+            <span aria-hidden="true">🏔️</span>
+            <span>${escapeHtml(subj.name)}</span>
+            <span class="rounded-md px-1.5 py-0.5 text-[11px] font-bold ${badgeClasses}" title="Матеріалів / Записів на семінар">
+              ${matCount}·${claimCount}
+            </span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    /**
+     * Динамічне оновлення верхньої та нижньої панелей навігації:
+     * вкладка «Керування» з’являється лише для авторизованого куратора.
+     */
+    function renderNavigationBars() {
+      const desktopGrid = document.getElementById("desktopNavGrid");
+      const bottomGrid = document.getElementById("bottomNavGrid");
+      const activeSection = state.activeSection;
+
+      const activeTabStyle = "border border-dune-300/50 bg-emerald-600 text-white shadow-sm";
+      const inactiveTabStyle = "border border-transparent bg-abyss-900/80 text-slate-300 hover:bg-abyss-850 hover:text-white";
+
+      const currentSubjectClaims = (() => {
+        const subj = getActiveSubject();
+        return subj ? state.seminarClaims.filter(c => c.subjectId === subj.id).length : 0;
+      })();
+
+      if (desktopGrid) {
+        desktopGrid.className = state.isAdminAuthenticated ? "grid grid-cols-3 gap-2.5" : "grid grid-cols-2 gap-2.5";
+        desktopGrid.innerHTML = `
+          <button
+            type="button"
+            onclick="setActiveSection('archive')"
+            class="flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${activeSection === "archive" ? activeTabStyle : inactiveTabStyle}"
+          >
+            <span aria-hidden="true">🎒</span>
+            <span>Архів матеріалів</span>
+          </button>
+          <button
+            type="button"
+            onclick="setActiveSection('seminar')"
+            class="flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${activeSection === "seminar" ? activeTabStyle : inactiveTabStyle}"
+          >
+            <span aria-hidden="true">🏕️</span>
+            <span>Питання на семінар</span>
+            <span class="rounded-full bg-abyss-950/50 px-2 py-0.5 text-[11px] font-bold text-dune-200">${currentSubjectClaims}</span>
+          </button>
+          ${state.isAdminAuthenticated ? `
+            <button
+              type="button"
+              onclick="setActiveSection('admin')"
+              class="flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${activeSection === "admin" ? activeTabStyle : inactiveTabStyle}"
+            >
+              <span aria-hidden="true">🛡️</span>
+              <span>Керування</span>
+            </button>
+          ` : ""}
+        `;
+      }
+
+      if (bottomGrid) {
+        bottomGrid.className = state.isAdminAuthenticated ? "mx-auto grid max-w-4xl grid-cols-3 gap-2" : "mx-auto grid max-w-4xl grid-cols-2 gap-2";
+        bottomGrid.innerHTML = `
+          <button
+            type="button"
+            onclick="setActiveSection('archive')"
+            class="flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${activeSection === "archive" ? activeTabStyle : inactiveTabStyle}"
+          >
+            <span aria-hidden="true">🎒</span>
+            <span>Архів</span>
+          </button>
+          <button
+            type="button"
+            onclick="setActiveSection('seminar')"
+            class="flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${activeSection === "seminar" ? activeTabStyle : inactiveTabStyle}"
+          >
+            <span aria-hidden="true">🏕️</span>
+            <span>Семінар</span>
+            <span class="rounded-full bg-abyss-950/50 px-2 py-0.5 text-[11px] font-bold text-dune-200">${currentSubjectClaims}</span>
+          </button>
+          ${state.isAdminAuthenticated ? `
+            <button
+              type="button"
+              onclick="setActiveSection('admin')"
+              class="flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${activeSection === "admin" ? activeTabStyle : inactiveTabStyle}"
+            >
+              <span aria-hidden="true">🛡️</span>
+              <span>Керування</span>
+            </button>
+          ` : ""}
+        `;
+      }
+    }
+
+    function renderSectionsVisibility() {
+      const archiveSec = document.getElementById("archiveSection");
+      const seminarSec = document.getElementById("seminarSection");
+      const adminSec = document.getElementById("adminWorkspaceMount");
+
+      archiveSec?.classList.add("hidden");
+      seminarSec?.classList.add("hidden");
+      adminSec?.classList.add("hidden");
+
+      if (state.activeSection === "seminar") {
+        seminarSec?.classList.remove("hidden");
+      } else if (state.activeSection === "admin" && state.isAdminAuthenticated) {
+        adminSec?.classList.remove("hidden");
+      } else {
+        archiveSec?.classList.remove("hidden");
+      }
+    }
+
+    function getMaterialTypeMeta(type) {
+      if (type === "pdf") {
+        return { label: "PDF-файл", icon: "📄", classes: "border-rose-400/40 bg-rose-950/60 text-rose-200" };
+      }
+      if (type === "link") {
+        return { label: "Посилання", icon: "🔗", classes: "border-sky-500/35 bg-sky-950/65 text-sky-200" };
+      }
+      if (type === "note") {
+        return { label: "Нотатка", icon: "🗒️", classes: "border-dune-400/35 bg-amber-950/50 text-dune-200" };
+      }
+      return { label: "Конспект / текст", icon: "📖", classes: "border-emerald-500/35 bg-emerald-950/65 text-emerald-200" };
+    }
+
+    function renderPdfAttachmentCard(mat) {
+      if (!isValidPdfDataUrl(mat.pdfDataUrl)) return "";
+      const safeFileName = (mat.pdfName || "material.pdf").replace(/["\\]/g, "_");
+      const sizeText = formatFileSize(mat.pdfSize);
+
+      return `
+        <div class="mt-3 rounded-xl border border-rose-400/30 bg-abyss-900/90 p-3">
+          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-400/30 bg-rose-950/70 text-sm" aria-hidden="true">📄</span>
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-semibold text-dune-200">${escapeHtml(safeFileName)}</p>
+                  <p class="text-[11px] text-slate-400">PDF-документ · ${escapeHtml(sizeText)}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="openAttachedPdfInTab('${escapeHtml(mat.id)}')"
+                class="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-emerald-400/40 bg-emerald-600/20 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-600/35 sm:flex-none"
+              >
+                <span aria-hidden="true">👁️</span>
+                <span>Відкрити PDF</span>
+              </button>
+
+              <a
+                href="${escapeHtml(mat.pdfDataUrl)}"
+                download="${escapeHtml(safeFileName)}"
+                class="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-dune-400/40 bg-dune-400/15 px-3 py-1.5 text-xs font-semibold text-dune-200 transition hover:border-dune-300 hover:bg-dune-400/25 sm:flex-none"
+              >
+                <span aria-hidden="true">⬇️</span>
+                <span>Завантажити PDF</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArchiveSection(activeSubject = getActiveSubject()) {
+      const titleEl = document.getElementById("archiveTitle");
+      const listEl = document.getElementById("materialsListContainer");
+      const searchVal = ((document.getElementById("archiveSearchInput")?.value) || "").trim().toLowerCase();
+      const typeVal = document.getElementById("archiveTypeFilter")?.value || "all";
+
+      if (!activeSubject || !listEl) return;
+      if (titleEl) titleEl.textContent = `Архів матеріалів · ${activeSubject.name}`;
+
+      const items = state.materials.filter(mat => {
+        if (mat.subjectId !== activeSubject.id) return false;
+        const hasPdf = isValidPdfDataUrl(mat.pdfDataUrl);
+        if (typeVal === "pdf" && !hasPdf && mat.type !== "pdf") return false;
+        if (typeVal !== "all" && typeVal !== "pdf" && mat.type !== typeVal) return false;
+        if (!searchVal) return true;
+        const combined = `${mat.title} ${mat.content} ${mat.note || ""} ${mat.pdfName || ""}`.toLowerCase();
+        return combined.includes(searchVal);
+      });
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-teal-800/80 bg-abyss-950/60 p-7 text-center">
+            <p class="text-sm font-semibold text-slate-200">
+              ${searchVal || typeVal !== "all"
+                ? "За вибраними параметрами пошуку чи фільтра матеріалів не знайдено."
+                : "У цьому предметі поки немає доданих матеріалів."}
+            </p>
+            <p class="mt-1 text-xs text-slate-400">
+              Спробуйте змінити фільтр або обрати інший предмет у верхній стрічці.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items.map(mat => {
+        const hasPdf = isValidPdfDataUrl(mat.pdfDataUrl);
+        const displayType = hasPdf && mat.type !== "link" && mat.type !== "note" ? "pdf" : mat.type;
+        const meta = getMaterialTypeMeta(displayType);
+        const safeUrl = isSafeHttpUrl(mat.content) ? mat.content.trim() : null;
+
+        let textOrLinkHtml = "";
+        if (mat.content) {
+          if (mat.type === "link" || safeUrl) {
+            const hrefAttr = safeUrl ? escapeHtml(safeUrl) : "#";
+            const targetAttr = safeUrl ? 'target="_blank" rel="noopener noreferrer"' : "";
+            textOrLinkHtml = `
+              <div class="mt-3 flex flex-col gap-2 rounded-xl border border-teal-900/80 bg-abyss-900/85 p-3 sm:flex-row sm:items-center sm:justify-between">
+                <a
+                  href="${hrefAttr}"
+                  ${targetAttr}
+                  class="break-all text-sm font-medium text-emerald-300 underline decoration-emerald-400/50 underline-offset-4 transition hover:text-dune-200"
+                >
+                  ${escapeHtml(mat.content)}
+                </a>
+                <button
+                  type="button"
+                  onclick="copyMaterialLink('${escapeHtml(mat.id)}')"
+                  class="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-dune-400/30 bg-abyss-950 px-3 py-1.5 text-xs font-semibold text-dune-200 transition hover:border-dune-300 hover:bg-abyss-850"
+                >
+                  <span aria-hidden="true">📋</span>
+                  <span>Копіювати</span>
+                </button>
+              </div>
+            `;
+          } else {
+            textOrLinkHtml = `
+              <div class="mt-3 rounded-xl border border-teal-900/80 bg-abyss-900/85 p-3.5 text-sm leading-relaxed text-slate-100 whitespace-pre-line break-words">
+                ${escapeHtml(mat.content)}
+              </div>
+            `;
+          }
+        }
+
+        const pdfBlockHtml = renderPdfAttachmentCard(mat);
+
+        const noteHtml = mat.note
+          ? `<p class="mt-2.5 flex items-start gap-1.5 text-xs text-slate-400"><span aria-hidden="true">📌</span><span>${escapeHtml(mat.note)}</span></p>`
+          : "";
+
+        const adminActionsHtml = state.isAdminAuthenticated
+          ? `
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="startAdminEditMaterial('${escapeHtml(mat.id)}')"
+                class="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-dune-400/35 bg-dune-400/15 px-3 py-1.5 text-xs font-semibold text-dune-200 transition hover:bg-dune-400/25"
+              >
+                <span aria-hidden="true">✏️</span>
+                <span>Редагувати</span>
+              </button>
+              <button
+                type="button"
+                onclick="handleAdminDeleteMaterial('${escapeHtml(mat.id)}')"
+                class="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-950/60 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-900/80"
+              >
+                <span aria-hidden="true">🗑</span>
+                <span>Видалити</span>
+              </button>
+            </div>
+          `
+          : "";
+
+        let inlineEditorHtml = "";
+        if (state.isAdminAuthenticated && state.editingMaterialId === mat.id) {
+          const editDraft = draftEditPdfMap[mat.id];
+          let activePdfPreview = null;
+          if (editDraft) {
+            activePdfPreview = editDraft.mode === "replace" ? editDraft.data : null;
+          } else if (hasPdf) {
+            activePdfPreview = { pdfName: mat.pdfName, pdfSize: mat.pdfSize };
+          }
+
+          const editPdfInfoHtml = activePdfPreview
+            ? `
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-400/30 bg-abyss-900 px-3 py-2 text-xs text-dune-200">
+                <span class="truncate">📄 ${escapeHtml(activePdfPreview.pdfName)} (${formatFileSize(activePdfPreview.pdfSize)})</span>
+                <button
+                  type="button"
+                  onclick="markAdminRemoveMaterialPdf('${escapeHtml(mat.id)}')"
+                  class="rounded-md border border-rose-500/40 bg-rose-950/70 px-2 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-900"
+                >
+                  Видалити PDF
+                </button>
+              </div>
+            `
+            : `<p class="text-[11px] text-slate-400">PDF-файл не прикріплений.</p>`;
+
+          inlineEditorHtml = `
+            <form id="editMatForm-${escapeHtml(mat.id)}" onsubmit="handleAdminSaveEditedMaterial(event, '${escapeHtml(mat.id)}')" class="mt-4 space-y-3 rounded-xl border border-dune-400/40 bg-abyss-950 p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-dune-200">Редагування матеріалу (автозбереження при натисканні)</div>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                <div class="sm:col-span-8">
+                  <label for="editMatTitle-${escapeHtml(mat.id)}" class="block text-xs text-slate-400">Заголовок</label>
+                  <input
+                    id="editMatTitle-${escapeHtml(mat.id)}"
+                    type="text"
+                    required
+                    maxlength="140"
+                    value="${escapeHtml(mat.title)}"
+                    class="mt-1 min-h-[42px] w-full rounded-xl border border-teal-800 bg-abyss-900 px-3 py-2 text-white focus:border-emerald-400 focus:outline-none"
+                  >
+                </div>
+                <div class="sm:col-span-4">
+                  <label for="editMatType-${escapeHtml(mat.id)}" class="block text-xs text-slate-400">Тип</label>
+                  <select
+                    id="editMatType-${escapeHtml(mat.id)}"
+                    class="mt-1 min-h-[42px] w-full rounded-xl border border-teal-800 bg-abyss-900 px-3 py-2 text-white focus:border-emerald-400 focus:outline-none"
+                  >
+                    <option value="pdf" ${mat.type === "pdf" ? "selected" : ""}>📄 PDF-файл</option>
+                    <option value="link" ${mat.type === "link" ? "selected" : ""}>🔗 Посилання</option>
+                    <option value="text" ${mat.type === "text" ? "selected" : ""}>📖 Конспект / текст</option>
+                    <option value="note" ${mat.type === "note" ? "selected" : ""}>🗒️ Нотатка</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="editMatContent-${escapeHtml(mat.id)}" class="block text-xs text-slate-400">Посилання або текст конспекту/нотатки (необов’язково, якщо є PDF)</label>
+                <textarea
+                  id="editMatContent-${escapeHtml(mat.id)}"
+                  rows="3"
+                  maxlength="2000"
+                  class="mt-1 w-full rounded-xl border border-teal-800 bg-abyss-900 px-3 py-2 text-white focus:border-emerald-400 focus:outline-none"
+                >${escapeHtml(mat.content)}</textarea>
+              </div>
+
+              <div class="space-y-2 rounded-xl border border-teal-900/80 bg-abyss-900/60 p-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-dune-200">📄 Прикріплений PDF-файл</span>
+                  <label class="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-dune-400/40 bg-dune-400/15 px-3 py-1.5 text-xs font-semibold text-dune-200 hover:bg-dune-400/25">
+                    <span>📎 Обрати новий PDF</span>
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      class="hidden"
+                      onchange="handleAdminEditPdfChange(event, '${escapeHtml(mat.id)}')"
+                    >
+                  </label>
+                </div>
+                ${editPdfInfoHtml}
+              </div>
+
+              <div>
+                <label for="editMatNote-${escapeHtml(mat.id)}" class="block text-xs text-slate-400">Примітка (необов’язково)</label>
+                <input
+                  id="editMatNote-${escapeHtml(mat.id)}"
+                  type="text"
+                  maxlength="240"
+                  value="${escapeHtml(mat.note || "")}"
+                  class="mt-1 min-h-[42px] w-full rounded-xl border border-teal-800 bg-abyss-900 px-3 py-2 text-white focus:border-emerald-400 focus:outline-none"
+                >
+              </div>
+              <div class="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  onclick="cancelAdminEditMaterial()"
+                  class="inline-flex min-h-[40px] items-center rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700"
+                >
+                  Скасувати
+                </button>
+                <button
+                  type="submit"
+                  class="inline-flex min-h-[40px] items-center gap-1 rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500"
+                >
+                  <span aria-hidden="true">💾</span>
+                  <span>Зберегти зміни</span>
+                </button>
+              </div>
+            </form>
+          `;
+        }
+
+        return `
+          <article class="rounded-2xl border border-teal-900/80 bg-abyss-950/80 p-4 transition hover:border-teal-700/80 sm:p-5">
+            <div class="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${meta.classes}">
+                    <span aria-hidden="true">${meta.icon}</span>
+                    <span>${meta.label}</span>
+                  </span>
+                  ${hasPdf && displayType !== "pdf"
+                    ? `<span class="inline-flex items-center gap-1 rounded-full border border-rose-400/35 bg-rose-950/50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-200">+ PDF</span>`
+                    : ""}
+                </div>
+                <h3 class="text-base font-bold leading-snug text-white sm:text-lg">${escapeHtml(mat.title)}</h3>
+              </div>
+              ${adminActionsHtml}
+            </div>
+            ${textOrLinkHtml}
+            ${pdfBlockHtml}
+            ${noteHtml}
+            ${inlineEditorHtml}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderSeminarSection(activeSubject = getActiveSubject()) {
+      const titleEl = document.getElementById("seminarTitle");
+      const listEl = document.getElementById("seminarClaimsContainer");
+      if (!activeSubject || !listEl) return;
+
+      if (titleEl) titleEl.textContent = `Питання на семінар · ${activeSubject.name}`;
+
+      const claims = state.seminarClaims.filter(c => c.subjectId === activeSubject.id);
+
+      if (claims.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-teal-800/80 bg-abyss-950/60 p-7 text-center">
+            <p class="text-sm font-semibold text-slate-200">На цей семінар ще ніхто не записався.</p>
+            <p class="mt-1 text-xs text-slate-400">Скористайтеся формою вище, щоб першим обрати питання.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = claims.map((claim, idx) => `
+        <div class="flex flex-col justify-between gap-2.5 rounded-xl border border-teal-900/80 bg-abyss-950/90 px-4 py-3 sm:flex-row sm:items-center">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-md border border-dune-400/30 bg-abyss-850 px-2 py-0.5 text-xs font-bold text-dune-200">#${idx + 1}</span>
+              <span class="break-words text-sm font-semibold text-white sm:text-base">${escapeHtml(claim.topic)}</span>
+            </div>
+            <p class="mt-1 text-xs font-medium text-emerald-300">
+              <span aria-hidden="true">🧭</span>
+              <span>${escapeHtml(claim.studentName)}</span>
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="releaseSeminarClaim('${escapeHtml(claim.id)}')"
+            class="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-teal-800 bg-abyss-850 px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-dune-400/50 hover:text-dune-200"
+          >
+            <span aria-hidden="true">↩️</span>
+            <span>Звільнити</span>
+          </button>
+        </div>
+      `).join("");
+    }
+
+    /**
+     * Окремий розділ керування куратора (рендериться виключно після підтвердження пароля).
+     */
+    function renderAdminWorkspace(activeSubject = getActiveSubject()) {
+      const mount = document.getElementById("adminWorkspaceMount");
+      if (!mount) return;
+
+      if (!state.isAdminAuthenticated) {
+        mount.innerHTML = "";
+        return;
+      }
+
+      const subjectOptionsHtml = state.subjects
+        .map(s => `<option value="${escapeHtml(s.id)}" ${activeSubject && s.id === activeSubject.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`)
+        .join("");
+
+      const subjectsManageListHtml = state.subjects.map(s => {
+        const canDelete = state.subjects.length > 1;
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-teal-900/80 bg-abyss-900/85 px-3.5 py-2.5">
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-white">${escapeHtml(s.name)}</p>
+              ${s.description ? `<p class="truncate text-xs text-slate-400">${escapeHtml(s.description)}</p>` : ""}
+            </div>
+            <button
+              type="button"
+              ${canDelete ? `onclick="handleAdminDeleteSubject('${escapeHtml(s.id)}')"` : "disabled"}
+              class="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                canDelete
+                  ? "border-rose-500/35 bg-rose-950/60 text-rose-200 hover:bg-rose-900/80"
+                  : "cursor-not-allowed border-slate-800 bg-slate-900 text-slate-600"
+              }"
+            >
+              <span aria-hidden="true">🗑</span>
+              <span>Видалити</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      mount.innerHTML = `
+        <div class="expedition-card rounded-2xl border-2 border-dune-400/45 p-4 sm:p-6">
+          <div class="flex flex-col gap-3 border-b border-teal-900/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/40 bg-emerald-950 text-xl" aria-hidden="true">🛡️</span>
+              <div>
+                <h2 class="text-lg font-bold text-dune-200 sm:text-xl">Керування куратора</h2>
+                <p class="text-xs text-slate-300/80">Усі зміни зберігаються автоматично миттєво після додавання або редагування</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="logoutAdmin()"
+              class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-rose-500/50 hover:bg-rose-950/60 hover:text-rose-200 sm:text-sm"
+            >
+              <span aria-hidden="true">🔒</span>
+              <span>Вийти з режиму куратора</span>
+            </button>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <!-- Блок 1: Предмети курсу -->
+            <div class="rounded-2xl border border-teal-900/80 bg-abyss-950/80 p-4">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-dune-200">1. Предмети курсу</h3>
+              <form onsubmit="handleAdminAddSubject(event)" class="mt-3 space-y-2.5">
+                <input
+                  id="adminNewSubjectName"
+                  type="text"
+                  required
+                  maxlength="90"
+                  placeholder="Назва предмета (напр. Екскурсознавство)"
+                  class="min-h-[44px] w-full rounded-xl border border-teal-800 bg-abyss-900 px-3.5 py-2 text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                >
+                <input
+                  id="adminNewSubjectDesc"
+                  type="text"
+                  maxlength="160"
+                  placeholder="Короткий опис маршруту (необов’язково)"
+                  class="min-h-[44px] w-full rounded-xl border border-teal-800 bg-abyss-900 px-3.5 py-2 text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                >
+                <button
+                  type="submit"
+                  class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500"
+                >
+                  <span aria-hidden="true">➕</span>
+                  <span>Додати предмет</span>
+                </button>
+              </form>
+
+              <div class="mt-4 space-y-2">
+                ${subjectsManageListHtml}
+              </div>
+            </div>
+
+            <!-- Блок 2: Новий матеріал або PDF в архів -->
+            <div class="rounded-2xl border border-teal-900/80 bg-abyss-950/80 p-4">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-dune-200">2. Новий матеріал або PDF в архів</h3>
+              <form onsubmit="handleAdminAddMaterial(event)" class="mt-3 space-y-2.5">
+                <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <select
+                    id="adminMatSubject"
+                    required
+                    aria-label="Оберіть предмет для матеріалу"
+                    class="min-h-[44px] rounded-xl border border-teal-800 bg-abyss-900 px-3 py-2 text-white focus:border-emerald-400 focus:outline-none"
+                  >
+                    ${subjectOptionsHtml}
+                  </select>
+                  <select
+                    id="adminMatType"
+                    aria-label="Тип матеріалу"
+                    class="min-h-[44px] rounded-xl border border-teal-800 bg-abyss-900 px-3 py-2 text-white focus:border-emerald-400 focus:outline-none"
+                  >
+                    <option value="pdf">📄 PDF-файл</option>
+                    <option value="link">🔗 Посилання</option>
+                    <option value="text">📖 Конспект / текст</option>
+                    <option value="note">🗒️ Нотатка</option>
+                  </select>
+                </div>
+
+                <input
+                  id="adminMatTitle"
+                  type="text"
+                  required
+                  maxlength="140"
+                  placeholder="Заголовок матеріалу або методички"
+                  class="min-h-[44px] w-full rounded-xl border border-teal-800 bg-abyss-900 px-3.5 py-2 text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                >
+
+                <!-- Поле прикріплення локального PDF-файлу -->
+                <div class="space-y-2 rounded-xl border border-teal-800/80 bg-abyss-900/75 p-3">
+                  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <label for="adminAddPdfFileInput" class="text-xs font-semibold text-dune-200">
+                      Прикріпити PDF-файл (.pdf) до предмета
+                    </label>
+                    <label
+                      for="adminAddPdfFileInput"
+                      class="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dune-400/40 bg-dune-400/15 px-3 py-1.5 text-xs font-semibold text-dune-200 transition hover:border-dune-300 hover:bg-dune-400/25"
+                    >
+                      <span aria-hidden="true">📄</span>
+                      <span>Обрати PDF-файл</span>
+                    </label>
+                    <input
+                      id="adminAddPdfFileInput"
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      class="hidden"
+                      onchange="handleAdminAddPdfChange(event)"
+                    >
+                  </div>
+                  <div id="adminAddPdfStatusBox"></div>
+                </div>
+
+                <textarea
+                  id="adminMatContent"
+                  rows="2"
+                  maxlength="2000"
+                  placeholder="Посилання https://... або текст/опис (необов’язково, якщо прикріплено PDF)"
+                  class="w-full rounded-xl border border-teal-800 bg-abyss-900 px-3.5 py-2 text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                ></textarea>
+
+                <input
+                  id="adminMatNote"
+                  type="text"
+                  maxlength="240"
+                  placeholder="Примітка (необов’язково)"
+                  class="min-h-[44px] w-full rounded-xl border border-teal-800 bg-abyss-900 px-3.5 py-2 text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                >
+
+                <button
+                  type="submit"
+                  class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500"
+                >
+                  <span aria-hidden="true">📎</span>
+                  <span>Додати та зберегти</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Блок 3: Семінар та відновлення початкових даних -->
+          <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div class="rounded-2xl border border-teal-900/80 bg-abyss-950/80 p-4">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-dune-200">3. Очищення списку семінару</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+                Очищає всі записані питання по предмету <strong class="text-slate-200">${escapeHtml(activeSubject ? activeSubject.name : "")}</strong> та автоматично оновлює список у всіх учасників.
+              </p>
+              <div class="mt-3.5">
+                <button
+                  type="button"
+                  ${activeSubject ? `onclick="handleAdminClearSeminarBySubject('${escapeHtml(activeSubject.id)}')"` : "disabled"}
+                  class="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-950/65 px-4 py-2 text-sm font-semibold text-rose-200 transition hover:bg-rose-900/80 disabled:opacity-50"
+                >
+                  <span aria-hidden="true">🧹</span>
+                  <span>Очистити список семінару (${escapeHtml(activeSubject ? activeSubject.name : "")})</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col justify-between rounded-2xl border border-teal-900/80 bg-abyss-950/80 p-4">
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-dune-200">4. Автозбереження та початкові дані</h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+                  Усі дії автоматично зберігаються без ручного скачування файлів чи коду. За потреби можна повернути початковий набір предметів і прикладів.
+                </p>
+              </div>
+
+              <div class="mt-3.5 flex items-center justify-between gap-2 border-t border-teal-900/70 pt-3">
+                <span class="text-[11px] font-medium text-emerald-300/90">Автозбереження активне</span>
+                <button
+                  type="button"
+                  onclick="handleAdminRestoreDemoData()"
+                  class="text-xs font-medium text-slate-400 underline decoration-slate-600 underline-offset-4 transition hover:text-dune-200"
+                >
+                  Відновити початкові дані
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderAddPdfStatusBox();
+    }
+
+    // Публічний API для інтеграції модуля синхронізації
+    window.TourHubApp = {
+      getState: () => state,
+      applyRemoteSnapshot,
+      showToast
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
